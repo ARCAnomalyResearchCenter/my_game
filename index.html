@@ -1,0 +1,156 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра: Угадай число</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-card">
+        <h1>Числовая Магия</h1>
+        <p>Я загадал число от 1 до 100. Сможешь угадать его?</p>
+        
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="Введите число..." min="1" max="100">
+            <button id="checkBtn">Проверить</button>
+        </div>
+
+        <p id="message" class="message">Удачи!</p>
+        <p class="stats">Попыток: <span id="attempts">0</span></p>
+        
+        <button id="resetBtn" class="hidden">Играть снова</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+<style>body {
+    background: #6e45e2;
+    background: linear-gradient(to right, #88d3ce, #6e45e2);
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.game-card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 320px;
+}
+
+h1 { color: #444; margin-bottom: 10px; }
+
+.input-group {
+    margin: 25px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input {
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 18px;
+    text-align: center;
+    outline: none;
+}
+
+button {
+    padding: 12px;
+    background: #6e45e2;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover { background: #5636b1; }
+
+.message {
+    font-weight: bold;
+    min-height: 24px;
+    transition: 0.2s;
+}
+
+.stats { color: #777; font-size: 14px; }
+
+.hidden { display: none; }
+
+/* Анимация при победе */
+.win { color: #27ae60; transform: scale(1.2); }
+.error { color: #e74c3c; }
+</style><script>// Загадываем число от 1 до 100
+let secretNumber = Math.floor(Math.random() * 100) + 1;
+let attempts = 0;
+
+const input = document.getElementById('guessInput');
+const checkBtn = document.getElementById('checkBtn');
+const message = document.getElementById('message');
+const attemptsDisplay = document.getElementById('attempts');
+const resetBtn = document.getElementById('resetBtn');
+
+function checkGuess() {
+    const userGuess = Number(input.value);
+    
+    // Валидация
+    if (!userGuess || userGuess < 1 || userGuess > 100) {
+        message.textContent = "Введите число от 1 до 100!";
+        message.className = "message error";
+        return;
+    }
+
+    attempts++;
+    attemptsDisplay.textContent = attempts;
+
+    if (userGuess === secretNumber) {
+        message.textContent = `🎉 Победа! Это было число ${secretNumber}`;
+        message.className = "message win";
+        endGame();
+    } else if (userGuess > secretNumber) {
+        message.textContent = "Слишком много! Попробуй меньше.";
+        message.className = "message";
+    } else {
+        message.textContent = "Слишком мало! Попробуй больше.";
+        message.className = "message";
+    }
+
+    input.value = '';
+    input.focus();
+}
+
+function endGame() {
+    input.disabled = true;
+    checkBtn.classList.add('hidden');
+    resetBtn.classList.remove('hidden');
+}
+
+function resetGame() {
+    secretNumber = Math.floor(Math.random() * 100) + 1;
+    attempts = 0;
+    attemptsDisplay.textContent = attempts;
+    message.textContent = "Удачи!";
+    message.className = "message";
+    input.disabled = false;
+    input.value = '';
+    checkBtn.classList.remove('hidden');
+    resetBtn.classList.add('hidden');
+}
+
+// Слушатели событий
+checkBtn.addEventListener('click', checkGuess);
+resetBtn.addEventListener('click', resetGame);
+
+// Позволяем нажимать Enter вместо клика по кнопке
+input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') checkGuess();
+});
+</script>
